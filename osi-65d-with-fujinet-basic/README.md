@@ -117,7 +117,7 @@ which is what OS-65D's screen and printer want: `PRINT A$` shows the lines.
 
 Device 4, OS-65D's line printer, is the FujiNet's printer: `PRINT #4`, `LIST #4`,
 `DISK!"IO ,08"` (everything) and `DISK!"IO ,0A"` (the screen too). A line goes when
-its LF comes, or at 80 characters; it lands in the FujiNet's printer as CP/M's
+its LF comes, or at 64 characters; it lands in the FujiNet's printer as CP/M's
 output does. A printer turned off in the FujiNet's settings never answers: the first
 line waits about half a minute, then device 4's output is dropped.
 

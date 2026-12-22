@@ -6,6 +6,7 @@
 --   config PORT FIELD VALUE   set a configuration switch before the first frame
 --   wait TEXT [SECS]          until the screen shows TEXT (default 30 emulated seconds)
 --   type TEXT                 post keys; \r is RETURN
+--   drain                     until every posted key is in (before a key step)
 --   key NAME [SECS]           hold a key by its port field name for SECS (default 0.2)
 --   sleep SECS
 --   must TEXT                 the screen shows TEXT now
@@ -280,6 +281,8 @@ local function run_step()
                 return
             end
         end
+    elseif verb == "drain" then
+        advance = machine.natkeyboard.empty and tnow - step_start > 0.2
     elseif verb == "type" then
         machine.natkeyboard:post(text)
         advance = true
