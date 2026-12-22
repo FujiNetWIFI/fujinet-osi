@@ -1,0 +1,14 @@
+; timeout 300
+; Device 4 is the FujiNet printer: PRINT #4, LIST #4, IO ,0A (screen and printer)
+; after grep -q "HELLO PRINTER" fn/SD/paper
+; after grep -q "10 REM LISTED ON PAPER" fn/SD/paper
+; after grep -q "BOTH PLACES" fn/SD/paper
+include boot.inc
+cmd PRINT #4,"HELLO PRINTER" 60
+type 10 REM LISTED ON PAPER\r
+cmd LIST #4 60
+cmd DISK!"IO ,0A" 60
+cmd PRINT "BOTH PLACES" 60
+cmd DISK!"IO ,02" 60
+line "BOTH PLACES"
+pass

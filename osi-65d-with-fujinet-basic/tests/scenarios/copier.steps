@@ -1,0 +1,16 @@
+; timeout 300
+; COPIER reads its answers through $2C9B into $2E1E, which the A* patch leaves
+; alone: its prompts all take their answers
+include boot.inc
+type RUN"COPIER"\r
+wait "Copy from which drive" 300
+type A\r
+wait "Copy to which drive" 60
+type B\r
+wait "last track" 60
+type 39\r
+wait "Are you ready" 60
+type N\r
+sleep 10
+dump
+pass

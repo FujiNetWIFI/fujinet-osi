@@ -1,0 +1,32 @@
+; timeout 600
+; NSAVE/NPUT then NLOAD; a program PUT wrote on a disk; too big; not there; not
+; from a program
+; after cmp tnfs/HELLO.BAS tnfs/HELLO2.BAS
+; after python3 -c "import sys; b=open('tnfs/HELLO.BAS','rb').read(); sys.exit(b[:2]!=bytes([0x7F,0x32]))"
+include boot.inc
+type 10 PRINT "HELLO FROM THE NET"\r
+type 20 A=42:PRINT A*2\r
+cmd DISK!"NSAVE N:TNFS://127.0.0.1/HELLO.BAS" 120
+cmd DISK!"NPUT N:TNFS://127.0.0.1/HELLO2.BAS" 120
+cmd RUN 60
+line " 84"
+cmd NEW 60
+cmd DISK!"NLOAD N:TNFS://127.0.0.1/HELLO.BAS" 120
+cmd LIST 60
+line " 10 PRINT "HELLO FROM THE NET""
+cmd RUN 60
+line "HELLO FROM THE NET"
+cmd DISK!"NLOAD N:TNFS://127.0.0.1/DIRPU.BAS" 120
+cmd LIST 80-87 120
+must "86 PRINT:PRINT "DIRECTORY UTILITY":PRINT"
+cmd DISK!"NLOAD N:TNFS://127.0.0.1/TOOBIG.BAS" 120
+line "?OM ERROR"
+cmd DISK!"NLOAD N:TNFS://127.0.0.1/NOSUCH.BAS" 120
+line " ERR #C ERROR"
+cmd LIST 86-87 120
+must "86 PRINT:PRINT "DIRECTORY UTILITY":PRINT"
+cmd NEW 60
+type 10 DISK!"NLOAD N:TNFS://127.0.0.1/HELLO.BAS"\r
+cmd RUN 120
+line " ERR #7 ERROR IN  10"
+pass

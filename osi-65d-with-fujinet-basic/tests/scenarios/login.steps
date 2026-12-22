@@ -1,0 +1,31 @@
+; timeout 400
+; NLOGIN for FTP (the FujiNet hands NLOGIN's credentials to FTP, SMB, SFTP, NFS,
+; S3, IMAPS, SSH; HTTP Basic takes them in the URL), NHTTPMODE 3 to set a header,
+; 4 to POST
+; after grep -q "PASS \*\*\*\*" ftp.log
+include boot.inc
+type 10 DISK!"NLOGIN 1,OPERATOR,SECRET"\r
+type 20 DISK!"NOPEN 1,N:FTP://127.0.0.1:2121/FNTEST.TXT,4,0"\r
+type 30 DISK!"NSTATUS 1,BW,CN,ER":IF BW=0 AND CN=1 THEN 30\r
+type 40 DISK!"NREAD 1,A$,BW":DISK!"NCLOSE 1":PRINT "P1=";A$\r
+type 50 DISK!"NOPEN 2,N:HTTP://127.0.0.1:8070/ECHOHDR,4,0"\r
+type 60 H$="X-FUJINET: OSI":DISK!"NHTTPMODE 2,3"\r
+type 70 DISK!"NWRITE 2,H$,LEN(H$)":DISK!"NHTTPMODE 2,0"\r
+type 80 DISK!"NSTATUS 2,BW,CN,ER":IF BW=0 AND CN=1 THEN 80\r
+type 90 DISK!"NREAD 2,B$,BW":DISK!"NCLOSE 2":PRINT "P2=";B$\r
+type 100 DISK!"NOPEN 3,N:HTTP://127.0.0.1:8070/ECHOPOST,13,0"\r
+type 110 D$="NAME=OSI":DISK!"NHTTPMODE 3,4"\r
+type 120 DISK!"NWRITE 3,D$,LEN(D$)":DISK!"NHTTPMODE 3,0"\r
+type 130 DISK!"NSTATUS 3,BW,CN,ER":IF BW=0 AND CN=1 THEN 130\r
+type 140 DISK!"NREAD 3,C$,BW":DISK!"NCLOSE 3":PRINT "P3=";C$\r
+cmd RUN 900
+line "P1=FUJINET OSI BASIC OK"
+line "P2=X=OSI"
+line "P3=GOT NAME=OSI"
+; (@ at BASIC's input line deletes the line: CHR$(64))
+type 10 U$="N:HTTP://OPERATOR:SECRET"+CHR$(64)+"127.0.0.1:8070/PRIVATE/"\r
+type 20 DISK!"NOPEN 1,U$,4,0"\r
+type 50 END\r
+cmd RUN 900
+line "P1=WELCOME OPERATOR"
+pass

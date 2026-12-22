@@ -1,0 +1,24 @@
+; timeout 300
+; NCD, NMKDIR, NRMDIR, NDEL, NCAT, NDIR, NCATALOG on the private TNFS server
+; after test -d tnfs/SCRATCH
+; after test ! -e tnfs/GONE
+; after test ! -e tnfs/GAMES/STARTREK.BAS
+include boot.inc
+cmd DISK!"NCD N:TNFS://127.0.0.1/" 120
+cmd DISK!"NMKDIR SCRATCH" 120
+cmd DISK!"NMKDIR GONE" 120
+cmd DISK!"NRMDIR GONE" 120
+cmd DISK!"NDEL GAMES/STARTREK.BAS" 120
+cmd DISK!"NCAT" 120
+must "FILE NAME          SIZE"
+must "README.TXT           42"
+must "SCRATCH/"
+must "GAMES/"
+must " 8 entries"
+cmd DISK!"NDIR GAMES/" 120
+must "BIGFILE.DAT          2K"
+must " 1 entries"
+cmd DISK!"NCATALOG DOCS/" 120
+must "a much longer file name for the wrap test.txt"
+dump
+pass

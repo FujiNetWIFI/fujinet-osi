@@ -1,0 +1,15 @@
+; timeout 300
+; With no FujiNet answering: ERR #F, after the wait, and nothing hangs
+include boot.inc
+cmd DISK!"NCLOSE 1" 120
+signal stopfujinet
+; (emulated time runs ~25x: give the rig a wall-clock second to kill it)
+sleep 40
+cmd DISK!"NOPEN 1,N:HTTP://127.0.0.1:8070/FNTEST.TXT,4,0" 120
+line " ERR #F ERROR"
+type 10 TRAP 100\r
+type 20 DISK!"NCAT N:TNFS://127.0.0.1/"\r
+type 100 PRINT "TRAPPED";PEEK(25603)\r
+cmd RUN 300
+line "TRAPPED 15"
+pass

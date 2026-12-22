@@ -1,0 +1,16 @@
+; timeout 400
+; Arguments are BASIC: expressions, integer and array variables, string
+; expressions (case kept), a command name in lower case
+include boot.inc
+type 10 C=1:M=2:U$="N:HTTP://127.0.0.1:8070/":F$="FNTEST.TXT"\r
+type 20 DISK!"NOPEN C,U$+F$,M*2,C-1"\r
+type 30 DISK!"NSTATUS C,BW%,CN,ER(1)":IF BW%=0 AND CN=1 THEN 30\r
+type 40 DISK!"NREAD C,R$(2),LEN(F$)-3"\r
+type 50 DISK!CHR$(110)+"CLOSE C":PRINT "R=";R$(2);"*";BW%;ER(1)\r
+cmd RUN 600
+line "R=FUJINET* 22  1"
+type 60 L$="N:TNFS://127.0.0.1/M"+CHR$(105)+"XED.TXT"\r
+type 70 DISK!"NTYPE "+L$\r
+cmd RUN 600
+line "MIXED CASE NAME KEPT"
+pass

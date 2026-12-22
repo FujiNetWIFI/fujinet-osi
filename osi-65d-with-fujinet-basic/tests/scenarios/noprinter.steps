@@ -1,0 +1,16 @@
+; timeout 300
+; Printer off in the FujiNet's settings: device 4 output is dropped, quickly,
+; and the network still answers after the requests the printer ignored
+; noprinter
+; async
+; after test ! -s fn/SD/paper
+include boot.inc
+peek 6404 CF
+cmd PRINT #4,"NOT PRINTED" 120
+cmd LIST #4 30
+cmd PRINT "STILL HERE" 20
+line "STILL HERE"
+cmd DISK!"NOPEN 1,N:HTTP://127.0.0.1:8070/FNTEST.TXT,4,0" 60
+cmd DISK!"NSTATUS 1,B,C,E":DISK!"NREAD 1,A$,B":PRINT A$;B 60
+line "FUJINET OSI BASIC OK"
+pass

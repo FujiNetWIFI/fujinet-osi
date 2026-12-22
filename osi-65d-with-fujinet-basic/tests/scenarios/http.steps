@@ -1,0 +1,21 @@
+; timeout 300
+; The Apple manual's fetch, OS-65D style: NOPEN, NSTATUS until data, NREAD, NCLOSE.
+include boot.inc
+type 10 U$="N:HTTP://127.0.0.1:8070/FNTEST.TXT"\r
+type 20 DISK!"NOPEN 1,U$,4,0"\r
+type 30 DISK!"NSTATUS 1,BW,CN,ER"\r
+type 40 IF BW=0 AND CN=1 THEN 30\r
+type 50 DISK!"NREAD 1,A$,BW"\r
+type 60 PRINT "GOT ";A$;LEN(A$);BW;ER\r
+type 70 DISK!"NCLOSE 1"\r
+cmd RUN 600
+line "GOT FUJINET OSI BASIC OK"
+line " 22  22  1"
+; NREAD gives what's there: ask for 255, get 22; ask for 5, get 5
+type 50 DISK!"NREAD 1,A$,255"\r
+cmd RUN 600
+line " 22  22  1"
+type 50 DISK!"NREAD 1,A$,5"\r
+cmd RUN 600
+line "GOT FUJIN 5  22  1"
+pass

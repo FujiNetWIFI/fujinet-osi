@@ -1,0 +1,11 @@
+; timeout 180
+; The menu still comes up, FujiNet BASIC says hello, memory tops out at $63FF.
+include boot.inc
+dump
+peek 6400 4C
+peek 2300 63
+peek 2A84 4C
+type PRINT PEEK(8960);FRE(0)\r
+sleep 1
+dump
+pass

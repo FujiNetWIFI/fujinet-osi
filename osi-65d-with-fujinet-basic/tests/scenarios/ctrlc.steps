@@ -1,0 +1,12 @@
+; timeout 300
+; CTRL+C stops NTYPE; the channel is closed after it (NTYPE runs again)
+include boot.inc
+type DISK!"NTYPE N:TNFS://127.0.0.1/LONG.TXT"\r
+wait "LINE 020 OF A LONG FILE" 300
+chord CTRL+C 0.5
+wait "Ok" 60
+sleep 2
+nolinewith "LINE 300 OF A LONG FILE"
+cmd DISK!"NTYPE N:TNFS://127.0.0.1/README.TXT" 120
+line "BE KIND."
+pass

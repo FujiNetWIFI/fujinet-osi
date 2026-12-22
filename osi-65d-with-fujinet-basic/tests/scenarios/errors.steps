@@ -1,0 +1,33 @@
+; timeout 400
+; Errors, OS-65D's way: ERR #n then BASIC's ERROR, TRAP-able; BASIC's own for
+; bad expressions and types
+include boot.inc
+cmd DISK!"NOPEN 9,N:HTTP://X/,4,0" 60
+line " ERR #8 ERROR"
+cmd DISK!"NOPEN 1" 60
+line " ERR #7 ERROR"
+cmd DISK!"NREAD 1,A,5" 60
+line "?TM ERROR"
+cmd DISK!"NSTATUS 1,A$,B,C" 60
+line "?TM ERROR"
+cmd DISK!"NOPEN 1,N:HTTP://X/,4+,0" 60
+line "?SN ERROR"
+cmd DISK!"NOPEN 1,N:TNFS://127.0.0.1/NOFILE,4,0" 120
+line " ERR #C ERROR"
+cmd DISK!"NCAT N:TNFS://127.0.0.1/NODIR/" 120
+line " ERR #C ERROR"
+cmd DISK!"NOPEN 1,N:TNFS://127.0.0.1/README.TXT,4,0" 120
+cmd DISK!"NACCEPT 1" 60
+line " ERR #E ERROR"
+cmd DISK!"NCLOSE 1" 60
+cmd DISK!"NTRANS 0,9" 60
+line " ERR #8 ERROR"
+cmd DISK!"NFOO" 60
+line " ERR #7 ERROR"
+type 10 TRAP 100\r
+type 20 DISK!"NOPEN 1,N:TNFS://127.0.0.1/NOFILE,4,0"\r
+type 30 PRINT "NOT HERE":END\r
+type 100 PRINT "TRAPPED";PEEK(25603);PEEK(25604)\r
+cmd RUN 300
+line "TRAPPED 12  170"
+pass

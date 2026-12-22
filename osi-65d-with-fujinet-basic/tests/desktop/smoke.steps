@@ -1,0 +1,8 @@
+; FujiNet BASIC installs and fetches over HTTP
+include boot.inc
+slowtype DISK!"NOPEN 1,N:HTTP://127.0.0.1:8070/FNTEST.TXT,4,0"\r
+sleep 4
+slowtype DISK!"NSTATUS 1,B,C,E":DISK!"NREAD 1,A$,B":PRINT A$;B\r
+wait "FUJINET OSI BASIC OK" 60
+dump
+pass

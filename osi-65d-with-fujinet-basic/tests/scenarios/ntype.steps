@@ -1,0 +1,16 @@
+; timeout 300
+; NTYPE: LF, CR LF text both a line a line; NTRANS; a missing file is ERR #C
+include boot.inc
+cmd DISK!"NTYPE N:HTTP://127.0.0.1:8070/LINES.TXT" 120
+line "LINE ONE"
+line "LINE TWO"
+line "LINE THREE"
+cmd DISK!"NTYPE N:TNFS://127.0.0.1/README.TXT" 120
+line "FUJINET OSI TNFS TEST SERVER"
+line "BE KIND."
+cmd DISK!"NTRANS 0,2" 60
+cmd DISK!"NTYPE N:HTTP://127.0.0.1:8070/LINES.TXT" 120
+line "LINE THREE"
+cmd DISK!"NTYPE N:TNFS://127.0.0.1/NOSUCH.TXT" 120
+line " ERR #C ERROR"
+pass

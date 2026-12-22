@@ -1,0 +1,13 @@
+; timeout 600
+; OS-65D's own still work beside the hook: DIR (and FUJNET in it), DISK! DOS
+; commands, a sequential file
+include boot.inc
+cmd DISK!"SE A" 60
+type RUN"DIR"\r
+wait "Type 1, 2, or 3" 300
+type 1\r
+wait "LINEPRINTER" 120
+type N\r
+wait "FUJNET" 300
+wait "37 - 39" 60
+pass

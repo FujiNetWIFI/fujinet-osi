@@ -1,0 +1,16 @@
+; timeout 400
+; NACCEPT: a TCP server on port 6502 that echoes its caller (tcpcall.py)
+; tcp 6502 HELLO OSI
+; after grep -q "HELLO OSI" tcp.txt
+include boot.inc
+type 10 DISK!"NOPEN 1,N:TCP://:6502/,12,0":PRINT "LISTENING"\r
+type 20 DISK!"NSTATUS 1,BW,CN,ER":IF CN=0 THEN 20\r
+type 30 DISK!"NACCEPT 1":PRINT "CALLER!"\r
+type 40 DISK!"NSTATUS 1,BW,CN,ER":IF BW=0 AND CN=1 THEN 40\r
+type 50 DISK!"NREAD 1,A$,BW":DISK!"NWRITE 1,A$,LEN(A$)"\r
+type 60 FOR I=1 TO 2000:NEXT:DISK!"NCLOSE 1"\r
+type 70 PRINT "ECHOED ";A$\r
+cmd RUN 900
+line "CALLER!"
+line "ECHOED HELLO OSI"
+pass

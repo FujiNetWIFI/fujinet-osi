@@ -1,0 +1,27 @@
+; timeout 600
+; At the A* prompt: lines past 17 characters, literal arguments, a shallow stack,
+; NSAVE/NLOAD of the workspace, RE B back to BASIC
+include boot.inc
+type 10 PRINT "SAVED AT THE PROMPT"\r
+prompt A*
+cmd EXIT 60
+cmd NCD N:TNFS://127.0.0.1/ 60
+stackmark
+cmd NCAT GAMES/ 120
+stacklow 0101
+line "BIGFILE.DAT          2K"
+cmd NSTATUS 1,A,B,C 60
+line " ERR #7"
+cmd NTYPE N:TNFS://127.0.0.1/README.TXT 120
+line "BE KIND."
+cmd NSAVE ATPROMPT.BAS 120
+cmd NLOAD HELLOX.BAS 120
+line " ERR #C"
+cmd DI 12 60
+prompt Ok
+cmd RE B 60
+cmd NEW 60
+cmd DISK!"NLOAD N:TNFS://127.0.0.1/ATPROMPT.BAS" 120
+cmd RUN 60
+line "SAVED AT THE PROMPT"
+pass

@@ -1,0 +1,13 @@
+; timeout 300
+; NJSONPARSE, NJSONQUERY: a variable query, literal queries, an array index, a miss
+include boot.inc
+type 10 U$="N:HTTP://127.0.0.1:8070/WHERE.JSON"\r
+type 20 DISK!"NOPEN 1,U$,4,0":DISK!"NJSONPARSE 1"\r
+type 30 Q$="/city":DISK!"NJSONQUERY 1,CI$,Q$"\r
+type 40 DISK!"NJSONQUERY 1,T$,/main/temp"\r
+type 50 DISK!"NJSONQUERY 1,N$,/results/1/name"\r
+type 60 DISK!"NJSONQUERY 1,M$,/missing":DISK!"NCLOSE 1"\r
+type 70 PRINT "CITY=";CI$;"*T=";T$;"*N=";N$;"*M=";M$;LEN(M$)\r
+cmd RUN 600
+line "CITY=Dallas*T=21.5*N=SECOND*M= 0"
+pass
