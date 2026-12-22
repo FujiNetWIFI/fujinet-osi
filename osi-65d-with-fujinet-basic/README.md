@@ -44,6 +44,13 @@ and only with 32K.
 Install takes $6400-$7FFF: the top of memory goes to $63FF (`PEEK(8960)` is 99), as
 `CHANGE` would set it. BASIC keeps about 10.6K for programs.
 
+Install also fits OS-65D to the C1P's TV. V3.3's screen driver comes set for a C2/C4
+64-column monitor, so on a C1P every line is cut at both edges and most fall below the
+picture. Install sets its window to what the TV shows, 24 by 24, or 48 by 12 when
+CONFIG saved that layout, and points its ESC CTRL+T / CTRL+U mode switches (BEXEC*
+clears the screen with one) at the C1P's $D800 instead of the C4's $DE00. A driver
+that isn't stock V3.3's is left alone.
+
 ## Commands
 
 From BASIC, a command is a `DISK!` string, as OS-65D's own are: `DISK!"NCLOSE 1"`.
@@ -150,6 +157,7 @@ headless runner, a second emulator with the card's own link code.
 | Scenario | |
 |---|---|
 | boot | install, memory top, the hook |
+| screen, screen48 | OS-65D in the TV's 24x24 picture; in 48x12 when CONFIG saved it |
 | http, write | the fetch loop; `NREAD` counts; a 255-byte `NWRITE` in two packets |
 | json | `NJSONPARSE`, `NJSONQUERY` by variable and literal, an array, a miss |
 | fs | `NCD`, `NMKDIR`, `NRMDIR`, `NDEL`, `NCAT`, `NDIR`, `NCATALOG` |

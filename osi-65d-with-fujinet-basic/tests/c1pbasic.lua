@@ -22,12 +22,14 @@
 --   signal NAME               make the file $C1P_OUT/NAME (rig.sh acts on it)
 --   peek HEXADDR HEXBYTE...   memory from HEXADDR holds the bytes (?? matches any)
 --   savemem HEXADDR HEXLEN FILE   memory to FILE
+--   shot FILE                 $D000-$D3FF and the last $D800 value: a screen for the
+--                             OSI manuals' osiscreen() (fujinet-manuals osic1p/common/osi.typ)
 --   stackmark                 note page 1's writes from now on...
 --   stacklow HEXADDR          ...and FAIL if one went below HEXADDR
 --   pass                      print the verdict and exit ($C1P_KEEP=1: and keep running)
 -- TEXT is matched exactly; quotes around it are dropped, and \" inside is a quote.
--- The screen is read as $D800 last set it: 64 rows of 32, or 16 rows of 64, and TEXT
--- may also run across the text window's rows.
+-- The screen is read as a TV shows it, by the last $D800 (24x24 or 48x12), and TEXT
+-- may also run across the window's rows.
 
 -- A soft reset runs this script again: the run in progress carries on.
 if C1PTEXT_RUNNING then
@@ -67,17 +69,19 @@ local function now_secs()
     return machine.time:as_double()
 end
 
--- OS-65D's C1P driver uses all 2K of video memory, 64 rows of 32.
+-- The screen as a C1P's TV shows it: 24 rows of 24 from row 4, column 5 of rows of
+-- 32, or, with $D800 bit 0 set, 12 rows of 48 from row 2, column 11 of rows of 64.
+-- (FujiNet BASIC's install sets OS-65D's window to exactly that.)
 local function screen_lines()
-    local cols, rows = 32, 64
+    local stride, row0, col0, width, height = 32, 4, 5, 24, 24
     if wide then
-        cols, rows = 64, 16
+        stride, row0, col0, width, height = 64, 2, 11, 48, 12
     end
     local lines = {}
-    for row = 0, rows - 1 do
+    for row = row0, row0 + height - 1 do
         local chars = {}
-        for col = 0, cols - 1 do
-            local byte = program:read_u8(0xD000 + row * cols + col)
+        for col = col0, col0 + width - 1 do
+            local byte = program:read_u8(0xD000 + row * stride + col)
             if byte < 0x20 or byte > 0x7E then
                 byte = 0x20
             end
@@ -100,14 +104,9 @@ local function dump()
     io.stdout:flush()
 end
 
--- The screen run together, so a line longer than a row still matches: OS-65D's lines
--- run on from one 32-byte row to the next.
+-- The window run together, so a line OS-65D wrapped still matches.
 local function window_text()
-    local chars = {}
-    for _idx, line in ipairs(screen_lines()) do
-        chars[#chars + 1] = line
-    end
-    return table.concat(chars)
+    return table.concat(screen_lines())
 end
 
 -- The last line on the screen with anything on it.
@@ -349,6 +348,14 @@ local function run_step()
         for idx = 0, tonumber(len, 16) - 1 do
             out:write(string.char(program:read_u8(base + idx)))
         end
+        out:close()
+        advance = true
+    elseif verb == "shot" then
+        local out = io.open(text, "wb")
+        for idx = 0, 0x3FF do
+            out:write(string.char(program:read_u8(0xD000 + idx)))
+        end
+        out:write(string.char(last_d800))
         out:close()
         advance = true
     elseif verb == "stackmark" then

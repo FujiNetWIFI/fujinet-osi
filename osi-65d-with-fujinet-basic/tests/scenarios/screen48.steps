@@ -1,0 +1,8 @@
+; timeout 200
+; CONFIG saved 48x12: OS-65D's output inside the 48x12 window, $D800 = 1
+; prefs 1
+include boot.inc
+cmd PRINT "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" 60
+d800 01
+shot @/screen.bin
+pass

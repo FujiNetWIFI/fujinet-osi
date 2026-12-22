@@ -18,7 +18,7 @@
 ;=====================================================================
 
 MAXARGS = 4
-TOKMAX  = 160                   ; a crunched argument (a listing line too)
+TOKMAX  = 128                   ; a crunched argument (a listing line too)
 
 .segment "BSS"
 arg_n:      .res 1

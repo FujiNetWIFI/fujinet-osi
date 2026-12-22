@@ -14,7 +14,7 @@
 ; It runs inside any PRINT: no page 0, and it never prints itself.
 ;=====================================================================
 
-PRMAX   = 80
+PRMAX   = 64
 PRWAIT  = NETWAIT               ; ms
 
 .segment "BSS"

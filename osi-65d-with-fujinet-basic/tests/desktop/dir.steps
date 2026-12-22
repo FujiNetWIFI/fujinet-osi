@@ -1,6 +1,6 @@
 ; NCAT on the TNFS server
 include boot.inc
-slowtype PRINT CHR$(27);CHR$(21);:DISK!"NCAT N:TNFS://127.0.0.1/GAMES/"\r
+slowtype DISK!"NCAT N:TNFS://127.0.0.1/GAMES/"\r
 wait "BIGFILE.DAT          2K" 60
 dump
 pass

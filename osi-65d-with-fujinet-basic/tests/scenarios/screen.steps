@@ -1,0 +1,8 @@
+; timeout 200
+; The C1P's TV: OS-65D's output inside the 24x24 window (rows 4-27, columns 5-28
+; of $D000), one row a line, $D800 = 0
+include boot.inc
+cmd PRINT "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" 60
+d800 00
+shot @/screen.bin
+pass

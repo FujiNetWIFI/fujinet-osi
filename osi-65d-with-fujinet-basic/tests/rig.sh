@@ -15,6 +15,7 @@
 #   ; realtime              the machine's own speed (default: as fast as it goes)
 #   ; noprinter             fujinet-pc's printer off
 #   ; async                 always as ASYNC=1 (a reply that never comes needs it)
+#   ; prefs N               the card's saved screen settings (CONFIG's): 1 = 48x12
 #   ; nofujinet             no fujinet-pc at all (the card's pipe answers nobody)
 #   ; after COMMAND         a shell check in OUT once MAME is done (all must pass)
 # A step "signal stopfujinet" kills fujinet-pc there and then (no FujiNet answers).
@@ -40,7 +41,7 @@ DISK=$(realpath -m "${DISK:-$HERE/build/os65d33-fujinet.65d}")
 SCEN=$HERE/tests/scenarios/$NAME.steps
 [ -f "$SCEN" ] || { echo "rig.sh: no $SCEN" >&2; exit 2; }
 [ -f "$DISK" ] || { echo "rig.sh: no $DISK (make)" >&2; exit 2; }
-TIMEOUT=180; THROTTLE=-nothrottle; TCPPORT=; TCPTEXT=; PRINTER=1; FUJINET=1; DISKB=
+PREFS=; TIMEOUT=180; THROTTLE=-nothrottle; TCPPORT=; TCPTEXT=; PRINTER=1; FUJINET=1; DISKB=
 AFTER=()
 while read -r semi key rest; do
     [ "$semi" = ";" ] || continue
@@ -50,6 +51,7 @@ while read -r semi key rest; do
     tcp) TCPPORT=${rest%% *}; TCPTEXT=${rest#* } ;;
     noprinter) PRINTER=0 ;;
     async) ASYNC=1 ;;
+    prefs) PREFS=$rest ;;
     nofujinet) FUJINET=0 ;;
     disk) DISKB=${rest#B } ;;
     after) AFTER+=("$rest") ;;
@@ -72,6 +74,11 @@ if [ -n "$DISKB" ]; then
     MOUNTS+=("1=/run/b.65d:rw")
 fi
 cp -r "$HERE/tests/tnfs/." "$OUT/tnfs/"
+# the card's settings live in MAME's nvram: all its switches saved, then the prefs
+if [ -n "$PREFS" ]; then
+    mkdir -p "$OUT/nvram/c1pfn"
+    printf "$(printf '\\x0f\\x%02x' "$PREFS")" > "$OUT/nvram/c1pfn/fujinet"
+fi
 # a program as PUT wrote it on the OS-65D disk, for NLOAD
 if [ -f "$HERE/refs/c1-os65d.65d" ]; then
     python3 -I "$HERE/tools/os65d.py" netfile "$HERE/refs/c1-os65d.65d" DIR "$OUT/tnfs/DIRPU.BAS"

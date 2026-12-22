@@ -59,7 +59,7 @@ unshare -rn bash -c '
     /usr/local/sbin/tnfsd -p 16384 "$OUT/tnfs" > "$OUT/tnfsd.log" 2>&1 &
     python3 -I "$HERE/tests/httpd.py" 8070 "$OUT/www" > "$OUT/http.log" 2>&1 &
     SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout -s KILL 900 \
-        "$RUNNER" --data "$OUT/data" --fujinet-lib "$FNLIB" --set display_area=2 \
+        "$RUNNER" --data "$OUT/data" --fujinet-lib "$FNLIB" \
         --set enable_gamepad=0 --set enable_audio=0 --import "$OUT/os65dfn.65d" \
         --steps "$STEPS" > "$OUT/stdout.txt" 2>&1; echo "exit $?" >> "$OUT/stdout.txt"
 '

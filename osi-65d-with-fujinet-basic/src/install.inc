@@ -24,6 +24,7 @@ version:    .byte $10           ; $6405: 1.0
 .segment "BSS"
 ALINE       = STRB              ; copied to CMDLINE before STRB is used
 fn_ok:      .res 1
+out_was:    .res 1
 
 .segment "INSTALL"
 
@@ -183,6 +184,12 @@ setup:
         lda #<ALINE
         sta K_PROMPTLO+1
 
+        lda K_OUTDEV            ; what install prints goes to the screen
+        sta out_was
+        lda #2
+        sta K_OUTDEV
+        jsr tv_fix
+
         ; who answers: the FujiNet
         jsr zp_save
         lda #<2000
@@ -205,18 +212,91 @@ setup:
         sta fb_wait+1
 
         jsr print
-        .byte 13, 10, "FUJINET BASIC 1.0", 13, 10, 0
+        .byte "FUJINET BASIC 1.0", 13, 10, 0
         lda fn_ok
         bne :+
         jsr print
         .byte "NO FUJINET ANSWERS", 13, 10, 0
-        jmp @prn
-:       jsr print
-        .byte "N-COMMANDS VIA DISK!", 13, 10, 0
-@prn:   jsr print
-        .byte "PRINTER IS DEVICE #4", 13, 10, 0
-        jsr zp_restore
+:       jsr zp_restore
+        lda out_was
+        sta K_OUTDEV
         rts
+
+;---------------------------------------------------------------------
+; The C1P's TV. V3.3's screen driver comes set for a C2/C4 64-column
+; monitor: rows of 64 bytes, 64 columns from $D100, and its mode switches
+; (ESC CTRL+T, ESC CTRL+U, which BEXEC* uses to clear the screen) store to
+; the C4's $DE00. A C1P's TV shows 24 by 24 from row 4, column 5 of rows of
+; 32, or, with $D800 bit 0 set, 48 by 12 from row 2, column 11 of rows of 64.
+; Both switches get the layout CONFIG saved (the card's INFO), and store to
+; $D800. A driver without the stock values is left alone.
+CTL_INFO    = $60               ; CONTROL: the card's settings, 'C' '1' + 4
+PREF_48X12  = $01               ; ... in the last of them
+DRV_WIN32   = $32F0             ; window: row shift, stride-1, rows-1,
+DRV_WIN64   = $32F6             ; columns-1, origin (lo, hi)
+DRV_MODE32  = $3525             ; LDY #: CTRL+T's mode byte
+DRV_MODE64  = $352F             ; LDY #: CTRL+U's
+DRV_MODEREG = $3535             ; STY $DE00
+
+tv_fix:
+        lda DRV_WIN32           ; the stock driver?
+        cmp #6
+        bne @done
+        lda DRV_MODEREG+1
+        cmp #$DE
+        bne @done
+        lda #<500
+        sta fb_wait
+        lda #>500
+        sta fb_wait+1
+        ldx #0                  ; 24x24 unless CONFIG saved 48x12
+        jsr pipe_init
+        bcs @set
+        lda #CTL_INFO
+        sta PIPE_STATUS
+        ldy #0
+@info:  jsr pipe_get
+        bcs @set
+        sta TXBUF,y
+        iny
+        cpy #6
+        bne @info
+        lda TXBUF
+        cmp #'C'
+        bne @set
+        lda TXBUF+1
+        cmp #'1'
+        bne @set
+        lda TXBUF+5
+        and #PREF_48X12
+        beq @set
+        ldx #6
+@set:   txa                     ; $D800: 0 or 1
+        beq :+
+        lda #1
+:       sta DRV_MODE32
+        sta DRV_MODE64
+        ldy #0
+@table: lda tv_windows,x
+        sta DRV_WIN32,y
+        sta DRV_WIN64,y
+        inx
+        iny
+        cpy #6
+        bne @table
+        lda #<$D800
+        sta DRV_MODEREG
+        lda #>$D800
+        sta DRV_MODEREG+1
+        lda #$1B                ; ESC CTRL+T: the window, $D800, a clear
+        jsr K_OUTCH             ; screen
+        lda #$14
+        jsr K_OUTCH
+@done:  rts
+
+tv_windows:
+        .byte 5, 31, 23, 23, $85, $D0   ; 24x24 from row 4, column 5
+        .byte 6, 63, 11, 47, $8B, $D0   ; 48x12 from row 2, column 11
 
 ;---------------------------------------------------------------------
 ; The A* prompt's line input, as $2C9B but 64 characters into ALINE

@@ -1,5 +1,5 @@
 ; The disk through CONFIG (drive A read-only), BEXEC* installs FujiNet BASIC,
-; 9 opens BASIC. (The desktop shows video memory's first 1K; OS-65D's lines
+; 9 opens BASIC.
 ; run on into the second, so a check stays near the top of the screen.)
 wait "HOST SLOTS" 60
 sleep 1
@@ -19,10 +19,10 @@ wait "HOST SLOTS" 20
 sleep 1
 key ESC 0.3
 key "SHIFT LOCK"
-wait "Tutorial disk five" 120
+wait "Tutorial disk" 120
 sleep 8
 type 9\r
-wait "open for modif" 60
+wait "system is now open" 60
 sleep 2
 type NEW\r
 sleep 2
